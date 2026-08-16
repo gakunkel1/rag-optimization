@@ -1,0 +1,9 @@
+notes.txt
+*.env
+test_ollama.py
+venv/
+datasets/*
+qdrant_storage/*
+qdrant_snapshots/*
+__pycache__/
+notes/
