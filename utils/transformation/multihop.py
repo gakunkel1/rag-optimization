@@ -49,4 +49,4 @@ def link_evidence_to_doc():
             new_evidence_list.append(new_evidence_entry)
             
         # Write back the evidence_list with the document_id
-        queries_col.update_one({"_id": query_id}, {"$set": {"evidence_list": new_evidence_list}})
+        queries_col.update_one({ "_id": query_id }, { "$set": { "evidence_list": new_evidence_list } })

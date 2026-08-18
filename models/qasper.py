@@ -65,10 +65,10 @@ class QasperQuestion(BaseModel):
   paper_id: str
   question_text: str
   question_id: str = Field(..., serialization_alias="_id")
-  nlp_background: str
-  topic_background: str
-  paper_read: str
-  search_query: str
+  nlp_background: str | None = ""
+  topic_background: str | None = ""
+  paper_read: str | None = ""
+  search_query: str | None = ""
   question_writer: str
   answers: QasperAnswers
   
