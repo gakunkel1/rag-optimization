@@ -10,14 +10,12 @@ def normalize_text(text: str) -> str:
     """Replace newlines, dollar signs, and multiple spaces."""
     if not text:
         return ""
-    # Replace \n and $ with space
     text = re.sub(r'[\n\$]', ' ', text)
-    # Replace multiple spaces with single space, strip ends
     return re.sub(r'\s+', ' ', text).strip()
 
 
 def validate_evidence_paragraphs() -> None:
-    """Validate that each question's evidence paragraphs exist in the paper's full document_text."""
+    """Validate each question's evidence paragraphs exist in the paper's full document_text."""
     client = MongoClient(os.getenv("MONGO_CONN_STR"))
     db = client['qasper']
     questions_col = db['questions']
@@ -53,9 +51,9 @@ def validate_evidence_paragraphs() -> None:
         missing_paragraphs = []
         for para in paragraphs:
             # Normalize evidence
-            norm_para = normalize_text(para)
+            norm_para = normalize_text(para['text'])
             if norm_para not in norm_doc_text:
-                missing_paragraphs.append(para)
+                missing_paragraphs.append(para['text'])
                 
         if missing_paragraphs:
             issues_found.append({
@@ -64,7 +62,7 @@ def validate_evidence_paragraphs() -> None:
                 "missing_paragraphs": missing_paragraphs
             })
             
-    print(f"Validation complete. Found {len(issues_found)} questions with missing evidence paragraphs.")
+    print(f"\nValidation complete. Found {len(issues_found)} questions with missing evidence paragraphs (for papers with evidence paragraphs).")
 
     if issues_found:
         pprint(issues_found[:10])

@@ -37,10 +37,10 @@ def link_evidence_to_doc():
                     print(f"Warning: No matches found for url {url}")
                     continue
                 else:
-                    # Save the document_id to the cache
+                    # Save document_id to cache
                     document_cache[url] = document_matches[0]['_id']
             
-            # Get the document_id from the cache
+            # Get document_id from cache
             document_id = document_cache[url]
             
             # Save the new evidence entry to the new evidence list for the query
@@ -48,5 +48,7 @@ def link_evidence_to_doc():
             new_evidence_entry['document_id'] = document_id
             new_evidence_list.append(new_evidence_entry)
             
-        # Write back the evidence_list with the document_id
+        # Update the evidence_list with the document_id
         queries_col.update_one({ "_id": query_id }, { "$set": { "evidence_list": new_evidence_list } })
+    
+    print("Linked Multihop-RAG query evidence to evidence document IDs")

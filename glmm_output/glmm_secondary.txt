@@ -1,0 +1,188 @@
+
+========== Exact match ==========
+ Groups     Name        Std.Dev.  
+ query_id   (Intercept) 7.0459e+00
+ cluster_id (Intercept) 5.0633e-05
+
+--Type III Wald tests: one row per effect --
+Analysis of Deviance Table (Type III Wald chisquare tests)
+
+Response: em
+                                          Chisq Df Pr(>Chisq)    
+(Intercept)                            261.9809  1    < 2e-16 ***
+chunking_method                          4.3995  2    0.11083    
+reranker_tier                           87.4270  2    < 2e-16 ***
+dataset                               2279.8110  1    < 2e-16 ***
+chunking_method:reranker_tier            6.7956  4    0.14709    
+chunking_method:dataset                  0.1291  2    0.93749    
+reranker_tier:dataset                    8.3255  2    0.01556 *  
+chunking_method:reranker_tier:dataset    4.9669  4    0.29071    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+--Likelihood-ratio test for 3-way interaction --
+Data: d
+Models:
+m_reduced: em ~ chunking_method + reranker_tier + dataset + (1 | cluster_id) + (1 | query_id) + chunking_method:reranker_tier + chunking_method:dataset + reranker_tier:dataset
+m: em ~ chunking_method * reranker_tier * dataset + (1 | cluster_id) + (1 | query_id)
+          npar   AIC   BIC logLik -2*log(L)  Chisq Df Pr(>Chisq)
+m_reduced   16 31214 31358 -15591     31182                     
+m           20 31217 31397 -15589     31177 4.9783  4     0.2895
+
+-- Each reranker vs. no reranker, within each chunking method and dataset --
+chunking_method = chunks_fixed_size, dataset = multihop:
+ contrast                               odds.ratio    SE  df null z.ratio
+ cross_encoder_reranker / null_reranker      1.653 0.170 Inf    1   4.896
+ llm_reranker / null_reranker                1.078 0.110 Inf    1   0.737
+ p.value
+ <0.0001
+  0.6750
+
+chunking_method = chunks_recursive_char, dataset = multihop:
+ contrast                               odds.ratio    SE  df null z.ratio
+ cross_encoder_reranker / null_reranker      1.694 0.174 Inf    1   5.140
+ llm_reranker / null_reranker                1.027 0.104 Inf    1   0.262
+ p.value
+ <0.0001
+  0.9390
+
+chunking_method = chunks_semantic, dataset = multihop:
+ contrast                               odds.ratio    SE  df null z.ratio
+ cross_encoder_reranker / null_reranker      1.711 0.175 Inf    1   5.240
+ llm_reranker / null_reranker                1.293 0.132 Inf    1   2.525
+ p.value
+ <0.0001
+  0.0224
+
+chunking_method = chunks_fixed_size, dataset = qasper:
+ contrast                               odds.ratio    SE  df null z.ratio
+ cross_encoder_reranker / null_reranker      1.223 0.141 Inf    1   1.743
+ llm_reranker / null_reranker                0.857 0.099 Inf    1  -1.339
+ p.value
+  0.1483
+  0.3100
+
+chunking_method = chunks_recursive_char, dataset = qasper:
+ contrast                               odds.ratio    SE  df null z.ratio
+ cross_encoder_reranker / null_reranker      1.493 0.173 Inf    1   3.462
+ llm_reranker / null_reranker                1.298 0.150 Inf    1   2.256
+ p.value
+  0.0011
+  0.0458
+
+chunking_method = chunks_semantic, dataset = qasper:
+ contrast                               odds.ratio    SE  df null z.ratio
+ cross_encoder_reranker / null_reranker      1.283 0.148 Inf    1   2.152
+ llm_reranker / null_reranker                1.167 0.135 Inf    1   1.333
+ p.value
+  0.0594
+  0.3127
+
+P value adjustment: dunnettx method for 2 tests 
+Tests are performed on the log odds ratio scale 
+
+-- Is each reranker's gain different between the two datasets? --
+ reranker_tier_trt.vs.ctrl              dataset_pairwise  estimate     SE  df
+ cross_encoder_reranker - null_reranker multihop - qasper   0.2383 0.0894 Inf
+ llm_reranker - null_reranker           multihop - qasper   0.0326 0.0889 Inf
+ z.ratio p.value
+   2.664  0.0077
+   0.367  0.7135
+
+Results are averaged over the levels of: chunking_method 
+Results are given on the log odds ratio (not the response) scale. 
+
+========== Hit@5 after reranking ==========
+ Groups     Name        Std.Dev.
+ query_id   (Intercept) 2.55464 
+ cluster_id (Intercept) 0.93603 
+
+--Type III Wald tests: one row per effect --
+Analysis of Deviance Table (Type III Wald chisquare tests)
+
+Response: hit5
+                                         Chisq Df Pr(>Chisq)    
+(Intercept)                           5145.943  1  < 2.2e-16 ***
+chunking_method                         12.889  2   0.001590 ** 
+reranker_tier                         1064.480  2  < 2.2e-16 ***
+dataset                                209.464  1  < 2.2e-16 ***
+chunking_method:reranker_tier           17.873  4   0.001307 ** 
+chunking_method:dataset                 34.508  2  3.211e-08 ***
+reranker_tier:dataset                   59.359  2  1.289e-13 ***
+chunking_method:reranker_tier:dataset   11.466  4   0.021795 *  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+--Likelihood-ratio test for 3-way interaction --
+Data: d
+Models:
+m_reduced: hit5 ~ chunking_method + reranker_tier + dataset + (1 | cluster_id) + (1 | query_id) + chunking_method:reranker_tier + chunking_method:dataset + reranker_tier:dataset
+m: hit5 ~ chunking_method * reranker_tier * dataset + (1 | cluster_id) + (1 | query_id)
+          npar   AIC   BIC logLik -2*log(L)  Chisq Df Pr(>Chisq)  
+m_reduced   16 38634 38778 -19301     38602                       
+m           20 38631 38810 -19295     38591 11.374  4    0.02267 *
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+-- Each reranker vs. no reranker, within each chunking method and dataset --
+chunking_method = chunks_fixed_size, dataset = multihop:
+ contrast                               odds.ratio    SE  df null z.ratio
+ cross_encoder_reranker / null_reranker       4.19 0.426 Inf    1  14.113
+ llm_reranker / null_reranker                 1.59 0.150 Inf    1   4.883
+ p.value
+ <0.0001
+ <0.0001
+
+chunking_method = chunks_recursive_char, dataset = multihop:
+ contrast                               odds.ratio    SE  df null z.ratio
+ cross_encoder_reranker / null_reranker       5.67 0.589 Inf    1  16.710
+ llm_reranker / null_reranker                 1.76 0.167 Inf    1   6.012
+ p.value
+ <0.0001
+ <0.0001
+
+chunking_method = chunks_semantic, dataset = multihop:
+ contrast                               odds.ratio    SE  df null z.ratio
+ cross_encoder_reranker / null_reranker       4.21 0.420 Inf    1  14.405
+ llm_reranker / null_reranker                 1.98 0.186 Inf    1   7.217
+ p.value
+ <0.0001
+ <0.0001
+
+chunking_method = chunks_fixed_size, dataset = qasper:
+ contrast                               odds.ratio    SE  df null z.ratio
+ cross_encoder_reranker / null_reranker       2.60 0.227 Inf    1  10.937
+ llm_reranker / null_reranker                 1.36 0.109 Inf    1   3.792
+ p.value
+ <0.0001
+  0.0003
+
+chunking_method = chunks_recursive_char, dataset = qasper:
+ contrast                               odds.ratio    SE  df null z.ratio
+ cross_encoder_reranker / null_reranker       2.91 0.233 Inf    1  13.370
+ llm_reranker / null_reranker                 2.19 0.169 Inf    1  10.153
+ p.value
+ <0.0001
+ <0.0001
+
+chunking_method = chunks_semantic, dataset = qasper:
+ contrast                               odds.ratio    SE  df null z.ratio
+ cross_encoder_reranker / null_reranker       2.59 0.217 Inf    1  11.355
+ llm_reranker / null_reranker                 1.76 0.140 Inf    1   7.076
+ p.value
+ <0.0001
+ <0.0001
+
+P value adjustment: dunnettx method for 2 tests 
+Tests are performed on the log odds ratio scale 
+
+-- Is each reranker's gain different between the two datasets? --
+ reranker_tier_trt.vs.ctrl              dataset_pairwise  estimate     SE  df
+ cross_encoder_reranker - null_reranker multihop - qasper   0.5435 0.0775 Inf
+ llm_reranker - null_reranker           multihop - qasper   0.0197 0.0714 Inf
+ z.ratio p.value
+   7.008 <0.0001
+   0.276  0.7823
+
+Results are averaged over the levels of: chunking_method 
+Results are given on the log odds ratio (not the response) scale. 

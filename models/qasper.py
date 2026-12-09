@@ -1,6 +1,9 @@
 import itertools
 from typing import Optional
 from pydantic import BaseModel, Field, computed_field, field_validator
+from typing import Any
+
+from utils.chunking.mapping import locate_in_text
 
 # papers collection
 class QasperAnswer(BaseModel):
@@ -42,7 +45,7 @@ class QasperPaper(BaseModel):
   qas: QasperQas
   figures_and_tables: QasperFiguresAndTables
   
-  # Reconstructing entire document text using section names and paragraphs
+  # Reconstruct entire document text using section names and paragraphs
   @computed_field
   def document_text(self) -> Optional[str]:
     section_names = self.full_text.section_name or []
@@ -61,6 +64,12 @@ class QasperPaper(BaseModel):
   
   
 # questions collection
+
+class QasperUniqueEvidenceParagraph(BaseModel):
+  text: str
+  text_start_char: int
+  text_end_char: int # Exclusive
+
 class QasperQuestion(BaseModel):
   paper_id: str
   question_text: str
@@ -71,6 +80,7 @@ class QasperQuestion(BaseModel):
   search_query: str | None = ""
   question_writer: str
   answers: QasperAnswers
+  document_text: str | None = ""
   
   @field_validator('nlp_background')
   @classmethod
@@ -80,8 +90,21 @@ class QasperQuestion(BaseModel):
       raise ValueError(f"nlp_background must be one of {allowed_values}")
     
   @computed_field
-  def unique_evidence_paragraphs(self) -> Optional[list[str]]:
+  def unique_evidence_paragraphs(self) -> Optional[list[QasperUniqueEvidenceParagraph]]:
     evidence_paragraphs = set()
     for a in self.answers.answer:
       evidence_paragraphs.update([e for e in a.evidence if not e.startswith('FLOAT SELECTED')])
-    return list(evidence_paragraphs)
+    
+    unique_evidence_paragraphs: list[QasperUniqueEvidenceParagraph] = []
+    
+    for ep in evidence_paragraphs:
+      location = locate_in_text(self.document_text, ep)
+      unique_evidence_paragraphs.append(
+        QasperUniqueEvidenceParagraph(
+          text=ep,
+          text_start_char=location['start_char'],
+          text_end_char=location['end_char']
+        )
+      )
+      
+    return unique_evidence_paragraphs

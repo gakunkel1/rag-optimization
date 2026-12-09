@@ -1,5 +1,6 @@
 from pydantic import BaseModel, HttpUrl, field_serializer
 from datetime import datetime
+from typing import Any
 
 class MultihopEvidenceItem(BaseModel):
   author: str | None = None
